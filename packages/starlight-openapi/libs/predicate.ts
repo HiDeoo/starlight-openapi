@@ -2,6 +2,10 @@ export function isObjectLike(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+export function isObjectOrArrayOfObjects(value: unknown): boolean {
+  return Array.isArray(value) ? value.some(isObjectLike) : isObjectLike(value)
+}
+
 export function hasDefinedValue<T extends object, K extends string>(
   value: T | null | undefined,
   key: K,

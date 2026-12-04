@@ -49,7 +49,7 @@ test('displays the responses for a v3.0 schema', async ({ docPage }) => {
   await expect(example).toContainText('"message": "example"')
 })
 
-test('hides nested schema examples when a response example is displayed', async ({ docPage }) => {
+test('hides nested object schema examples when a response example is displayed', async ({ docPage }) => {
   await docPage.goto('/v3/animals/operations/listbirds/')
 
   const okResponse = docPage.getResponse('200')
@@ -63,6 +63,17 @@ test('hides nested schema examples when a response example is displayed', async 
   await expect(example).toContainText('"id": 1')
   await expect(example).toContainText('"name": "dog"')
   await expect(example).toContainText('"tag": "pet"')
+})
+
+test('displays nested property examples when a response example is displayed', async ({ docPage }) => {
+  await docPage.goto('/v3/animals/operations/feed/')
+
+  const response = docPage.getResponse('201')
+
+  await expect(docPage.getVisibleExample(response)).toContainText('2531329f-fb09-4ef7-887e-84e648214436')
+  await expect(docPage.getProperty(response, 'subscriptionId').locator('.sl-openapi-example')).toContainText(
+    '2531329f-fb09-4ef7-887e-84e648214436',
+  )
 })
 
 test('displays the global `produces` property for a v2.0 schema', async ({ docPage }) => {

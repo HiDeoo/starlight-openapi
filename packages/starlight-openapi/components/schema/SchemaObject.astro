@@ -1,4 +1,5 @@
 ---
+import { isObjectOrArrayOfObjects } from '../../libs/predicate'
 import {
   getNullable,
   getSchemaObjects,
@@ -38,6 +39,13 @@ const nestedParents = [...parents, schemaObject]
 
 const hasMany = schemaObjects !== undefined
 const notSchemaObject = isSchemaObject(schemaObject.not) ? schemaObject.not : undefined
+
+// When the request body, response, or parameter displays an example of the whole value, we only show nested scalar
+// examples next to their property and skip the root schema and nested object examples which would repeat large parts of
+// it.
+const showExample =
+  schemaObject.example !== undefined &&
+  (!hideExample || (parents.length > 0 && !isObjectOrArrayOfObjects(schemaObject.example)))
 ---
 
 {schemaObject.title && <em>{schemaObject.title}</em>}
@@ -73,9 +81,7 @@ const notSchemaObject = isSchemaObject(schemaObject.not) ? schemaObject.not : un
         {type}
       />
     )}
-    {!hideExample && schemaObject.example !== undefined && (
-      <Examples example={schemaObject.example} examples={undefined} {headingLevel} {type} />
-    )}
+    {showExample && <Examples example={schemaObject.example} examples={undefined} {headingLevel} {type} />}
   </>
 )}
 {notSchemaObject &&

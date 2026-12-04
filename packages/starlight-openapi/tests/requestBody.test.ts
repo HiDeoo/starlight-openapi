@@ -98,6 +98,16 @@ test('displays authored x-www-form-urlencoded request body examples', async ({ d
   await expect(example).not.toContainText('%2C')
 })
 
+test('displays nested property examples when a request body example is displayed', async ({ docPage }) => {
+  await docPage.goto('/v3/animals/operations/rabbits')
+
+  const colorsExample = docPage.getRequestBodyParameter('colors').locator('.sl-openapi-example')
+
+  await expect(docPage.getVisibleExample(docPage.getRequestBody())).toBeVisible()
+  await expect(colorsExample).toBeVisible()
+  await expect(colorsExample).toContainText('brown')
+})
+
 test('supports schema object for implicit objects', async ({ docPage }) => {
   await docPage.goto('/v3/animals/operations/hamsters')
 

@@ -633,6 +633,9 @@ paths:
                   type: array
                   items:
                     type: string
+                  example:
+                    - brown
+                    - white
                 habitat:
                   type: object
                   properties:
