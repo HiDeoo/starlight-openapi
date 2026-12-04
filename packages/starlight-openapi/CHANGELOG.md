@@ -1,5 +1,11 @@
 # starlight-openapi
 
+## 0.27.2
+
+### Patch Changes
+
+- [#193](https://github.com/HiDeoo/starlight-openapi/pull/193) [`1ac5c02`](https://github.com/HiDeoo/starlight-openapi/commit/1ac5c02f18af4ed1defb7a4e80996fea993a55c8) Thanks [@HiDeoo](https://github.com/HiDeoo)! - Fixes a regression where schema property examples were no longer displayed next to their property when a request body, response, or parameter example was displayed.
+
 ## 0.27.1
 
 ### Patch Changes
