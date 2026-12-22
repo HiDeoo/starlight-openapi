@@ -59,7 +59,10 @@ function getOrCreateSchemaExampleValue(rootSchema: SchemaObject, options: { crea
 
       // For `allOf`, try to merge all schema objects, and fall back to the first defined value.
       if ('allOf' in schema && Array.isArray(schema.allOf) && schema.allOf.length > 0) {
-        const otherSchemaObjects = schema.allOf.filter(isSchemaObject)
+        const { allOf, ...siblings } = schema
+        const otherSchemaObjects = allOf.filter(isSchemaObject)
+        // Properties can also be defined next to `allOf`.
+        if ('properties' in siblings) otherSchemaObjects.push(siblings)
         const objectValues: Record<string, unknown>[] = []
         let firstValue: unknown = undefined
 
