@@ -1,5 +1,11 @@
 # starlight-openapi
 
+## 0.27.3
+
+### Patch Changes
+
+- [#198](https://github.com/HiDeoo/starlight-openapi/pull/198) [`fd13cbc`](https://github.com/HiDeoo/starlight-openapi/commit/fd13cbc3fb477f1140d8a524de09020fe20e2351) Thanks [@HiDeoo](https://github.com/HiDeoo)! - Fixes potentially missing or incorrect values in generated examples and request snippets for schemas using `allOf`.
+
 ## 0.27.2
 
 ### Patch Changes
