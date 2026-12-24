@@ -1,5 +1,5 @@
 import type { Parameter } from './parameter'
-import { hasDefinedValue, isObjectLike } from './predicate'
+import { hasDefinedValue, isObjectLike, isRecord } from './predicate'
 import {
   getProperties,
   getSchemaFormat,
@@ -27,13 +27,14 @@ export function createSchemaExampleValue(rootSchema: SchemaObject): unknown {
 function getOrCreateSchemaExampleValue(rootSchema: SchemaObject, options: { createFallback: boolean }): unknown {
   const seen = new WeakSet<SchemaObject>()
 
-  function visit(schema: SchemaObject): unknown {
+  // The previous value is the collected value from earlier `allOf` schema objects describing the same value.
+  // The read-only properties are tracked to avoid making them writable when redeclared.
+  function visit(schema: SchemaObject, previousValue?: unknown, readOnlyProperties = new Set<string>()): unknown {
     if (seen.has(schema)) {
-      if (!options.createFallback) return undefined
-      if (isArraySchemaType(schema.type)) return []
-      if (isSchemaObjectObject(schema)) return {}
+      if (isArraySchemaType(schema.type)) return createFallbackValue([], previousValue)
+      if (isSchemaObjectObject(schema)) return createFallbackValue({}, previousValue)
 
-      return createPrimitiveExampleValue(schema.type, getSchemaFormat(schema))
+      return createFallbackValue(createPrimitiveExampleValue(schema.type, getSchemaFormat(schema)), previousValue)
     }
 
     seen.add(schema)
@@ -52,34 +53,37 @@ function getOrCreateSchemaExampleValue(rootSchema: SchemaObject, options: { crea
           .toSorted((a, b) => getSchemaExamplePriority(b) - getSchemaExamplePriority(a))
 
         for (const otherSchemaObject of sortedSchemaObjects) {
-          const value = visit(otherSchemaObject)
+          const value = visit(otherSchemaObject, previousValue, readOnlyProperties)
           if (value !== undefined) return value
         }
       }
 
-      // For `allOf`, try to merge all schema objects, and fall back to the first defined value.
+      // For `allOf`, try to merge all schema objects, and fall back to the first defined value. We also need to
+      // handle definitions next to `allOf`.
       if ('allOf' in schema && Array.isArray(schema.allOf) && schema.allOf.length > 0) {
-        const otherSchemaObjects = schema.allOf.filter(isSchemaObject)
-        const objectValues: Record<string, unknown>[] = []
-        let firstValue: unknown = undefined
+        const { allOf, ...ownSchemaObject } = schema
+        let mergedValue = previousValue
 
-        for (const otherSchemaObject of otherSchemaObjects) {
-          const value = visit(otherSchemaObject)
-          if (firstValue === undefined && value !== undefined) firstValue = value
+        for (const otherSchemaObject of [...allOf.filter(isSchemaObject), ownSchemaObject]) {
+          const value = visit(otherSchemaObject, mergedValue, readOnlyProperties)
 
-          if (isSchemaObjectObject(otherSchemaObject) && isObjectLike(value) && !Array.isArray(value)) {
-            objectValues.push(value)
+          if (isRecord(mergedValue) && isRecord(value)) {
+            mergedValue = { ...mergedValue, ...value }
+          } else if (
+            isRecord(value) ||
+            (value !== undefined && (mergedValue === previousValue || isGenericExampleValue(mergedValue)))
+          ) {
+            mergedValue = value
           }
         }
 
-        if (objectValues.length > 0) return Object.assign({}, ...objectValues)
-        if (firstValue !== undefined) return firstValue
+        return mergedValue
       }
 
       // If the schema is an object, recurse through its properties and skip `readOnly` properties when generating a
       // fallback example value.
       if (isSchemaObjectObject(schema)) {
-        const value: Record<string, unknown> = {}
+        const value: Record<string, unknown> = isRecord(previousValue) ? { ...previousValue } : {}
 
         for (const [propertyName, propertySchema] of Object.entries(getProperties(schema))) {
           if (
@@ -87,10 +91,12 @@ function getOrCreateSchemaExampleValue(rootSchema: SchemaObject, options: { crea
             hasDefinedValue(propertySchema, 'readOnly') &&
             propertySchema.readOnly === true
           ) {
-            continue
+            readOnlyProperties.add(propertyName)
           }
 
-          const propertyValue = visit(propertySchema)
+          if (readOnlyProperties.has(propertyName)) continue
+
+          const propertyValue = visit(propertySchema, value[propertyName])
           if (propertyValue !== undefined) value[propertyName] = propertyValue
         }
 
@@ -100,25 +106,32 @@ function getOrCreateSchemaExampleValue(rootSchema: SchemaObject, options: { crea
           if (additionalPropertyValue !== undefined) return { additionalProperty: additionalPropertyValue }
         }
 
-        return options.createFallback ? {} : undefined
+        return createFallbackValue({}, previousValue)
       }
 
       // For array types, use the first item if possible and fall back to an array of primitive values.
       if (isArraySchemaType(schema.type)) {
         if ('items' in schema && isSchemaObject(schema.items)) {
-          if (seen.has(schema.items)) return options.createFallback ? [] : undefined
+          if (seen.has(schema.items)) return createFallbackValue([], previousValue)
 
-          const itemValue = visit(schema.items)
-          if (itemValue !== undefined) return [itemValue]
+          const previousItems: unknown[] = Array.isArray(previousValue) ? previousValue : []
+          const itemValue = visit(schema.items, previousItems[0])
+          if (itemValue !== undefined) return [itemValue, ...previousItems.slice(1)]
         }
 
-        return options.createFallback ? ['example'] : undefined
+        return createFallbackValue(['example'], previousValue)
       }
 
-      return options.createFallback ? createPrimitiveExampleValue(schema.type, getSchemaFormat(schema)) : undefined
+      return createFallbackValue(createPrimitiveExampleValue(schema.type, getSchemaFormat(schema)), previousValue)
     } finally {
       seen.delete(schema)
     }
+  }
+
+  // Fallback values are placeholders that should not replace a more meaningful previous value.
+  function createFallbackValue(value: unknown, previousValue: unknown): unknown {
+    if (!options.createFallback) return undefined
+    return isGenericExampleValue(previousValue) ? value : previousValue
   }
 
   return visit(rootSchema)
@@ -269,6 +282,10 @@ function getSchemaExamplePriority(schema: SchemaObject): number {
   if (isSchemaObjectObject(schema)) return 2
   if (isArraySchemaType(schema.type)) return 1
   return 0
+}
+
+function isGenericExampleValue(value: unknown): boolean {
+  return value === undefined || value === 'example'
 }
 
 type ExampleValuePrecedence =
