@@ -42,8 +42,8 @@ const recursiveAdditionalProperties = additionalProperties
   </summary>
   <Tags
     tags={[
-      schemaObject.minProperties && `>= ${schemaObject.minProperties} properties`,
-      schemaObject.maxProperties && `<= ${schemaObject.maxProperties} properties`,
+      schemaObject.minProperties != null && `>= ${schemaObject.minProperties} properties`,
+      schemaObject.maxProperties != null && `<= ${schemaObject.maxProperties} properties`,
     ]}
   />
   <Keys>

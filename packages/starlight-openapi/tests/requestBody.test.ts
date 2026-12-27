@@ -394,3 +394,26 @@ test('does not render a request body media type picker when there is only one me
   await expect(docPage.getMediaTypePicker(requestBody)).toHaveCount(0)
   await expect(docPage.getMediaTypePickerValue(requestBody)).toHaveText('application/json')
 })
+
+test('displays falsy schema values', async ({ docPage }) => {
+  await docPage.goto('/v3/animals/operations/addotter/')
+
+  const falsyValuesCase = docPage.getRequestBodyParameter('falsyValuesCase')
+  await falsyValuesCase.getByRole('group').first().click()
+
+  const tagsByProperty = {
+    count: ['default: 0', '>= 0', '<= 0'],
+    hungry: ['default: false'],
+    nickname: ['default: ""', '>= 0 characters', '<= 0 characters', '//', '""'],
+    toys: ['>= 0 items', '<= 0 items'],
+    owner: ['default: null'],
+    offspring: ['0'],
+  }
+
+  for (const [name, tags] of Object.entries(tagsByProperty)) {
+    await expect(docPage.getProperty(falsyValuesCase, name).locator('.sl-openapi-tag')).toHaveText(tags)
+  }
+
+  await expect(falsyValuesCase.getByText('>= 0 properties')).toBeVisible()
+  await expect(falsyValuesCase.getByText('<= 0 properties')).toBeVisible()
+})

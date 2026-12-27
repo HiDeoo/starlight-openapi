@@ -612,6 +612,38 @@ paths:
                   nullable: true
                   oneOf:
                     - $ref: '#/components/schemas/Country'
+                falsyValuesCase:
+                  type: object
+                  minProperties: 0
+                  maxProperties: 0
+                  properties:
+                    count:
+                      type: integer
+                      default: 0
+                      minimum: 0
+                      maximum: 0
+                    hungry:
+                      type: boolean
+                      default: false
+                    nickname:
+                      type: string
+                      default: ''
+                      const: ''
+                      minLength: 0
+                      maxLength: 0
+                      pattern: ''
+                    toys:
+                      type: array
+                      items:
+                        type: string
+                      minItems: 0
+                      maxItems: 0
+                    owner:
+                      type: ['string', 'null']
+                      default: null
+                    offspring:
+                      type: integer
+                      const: 0
       responses:
         '200':
           description: animal response
