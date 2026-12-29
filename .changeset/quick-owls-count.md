@@ -2,4 +2,4 @@
 "starlight-openapi": patch
 ---
 
-Fixes `0`, `false`, `null`, and empty string defaults, `0` and empty string constants, `0` limits, and empty patterns being hidden or displayed without a label.
+Fixes schema default values and constraints set to `0`, `false`, or an empty string being hidden or displayed without a label.
