@@ -1,5 +1,13 @@
 # starlight-openapi
 
+## 0.27.4
+
+### Patch Changes
+
+- [#200](https://github.com/HiDeoo/starlight-openapi/pull/200) [`87d8c54`](https://github.com/HiDeoo/starlight-openapi/commit/87d8c54efa14acb4fd8d20f3e0c5f155d4b96ff8) Thanks [@Paxency](https://github.com/Paxency)! - Fixes schema default values and constraints set to `0`, `false`, or an empty string being hidden or displayed without a label.
+
+- [#202](https://github.com/HiDeoo/starlight-openapi/pull/202) [`5317ff9`](https://github.com/HiDeoo/starlight-openapi/commit/5317ff91dcd4708f93e35b61d376c026e96ffc4a) Thanks [@HiDeoo](https://github.com/HiDeoo)! - Fixes boolean and `null` values not being displayed for `const` and `enum`, and incorrectly formatted array and object default values.
+
 ## 0.27.3
 
 ### Patch Changes
