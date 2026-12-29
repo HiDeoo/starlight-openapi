@@ -49,21 +49,21 @@ const enumItems = items.enum ?? items.items?.enum
 </div>}
 <Tags
   tags={[
-    items.default && `default: ${items.default}`,
+    items.default !== undefined && `default: ${items.default === '' ? '""' : items.default}`,
     nullable && 'nullable',
     getBound(items, 'minimum'),
     getBound(items, 'maximum'),
-    items.minLength && `>= ${items.minLength} characters`,
-    items.maxLength && `<= ${items.maxLength} characters`,
-    items.minItems && `>= ${items.minItems} items`,
-    items.maxItems && `<= ${items.maxItems} items`,
-    items.pattern && `/${items.pattern}/`,
+    items.minLength != null && `>= ${items.minLength} characters`,
+    items.maxLength != null && `<= ${items.maxLength} characters`,
+    items.minItems != null && `>= ${items.minItems} items`,
+    items.maxItems != null && `<= ${items.maxItems} items`,
+    items.pattern != null && `/${items.pattern}/`,
     items.multipleOf && `multiple of ${items.multipleOf}`,
     items.uniqueItems && 'unique items',
   ]}
 />
 
-{items.const && <Tags label="Allowed value:" tags={[items.const]} />}
+{items.const !== undefined && <Tags label="Allowed value:" tags={[items.const]} />}
 {enumItems && <Tags label="Allowed values:" tags={enumItems} />}
 {itemSchemaObject && isSchemaObjectObject(itemSchemaObject) && !recursiveItem && (
   <SchemaObject parents={nestedParents} nested schemaObject={itemSchemaObject} {headingLevel} {hideExample} {type} />

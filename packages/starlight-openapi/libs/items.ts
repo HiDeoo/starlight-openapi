@@ -34,7 +34,7 @@ export function getBound(items: Items, type: 'maximum' | 'minimum'): string | un
 
   const value = items[type]
 
-  if (value) {
+  if (value != null) {
     return `${sign}${exclusive ? '' : '='} ${value}`
   }
 
