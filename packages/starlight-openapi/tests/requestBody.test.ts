@@ -414,6 +414,8 @@ test('displays falsy schema values', async ({ docPage }) => {
     await expect(docPage.getProperty(falsyValuesCase, name).locator('.sl-openapi-tag')).toHaveText(tags)
   }
 
+  await expect(docPage.getProperty(falsyValuesCase, 'offspring').getByText('Allowed value: 0')).toBeVisible()
+
   await expect(falsyValuesCase.getByText('>= 0 properties')).toBeVisible()
   await expect(falsyValuesCase.getByText('<= 0 properties')).toBeVisible()
 })
