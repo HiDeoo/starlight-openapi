@@ -644,6 +644,44 @@ paths:
                     offspring:
                       type: integer
                       const: 0
+                valueFormattingCase:
+                  type: object
+                  properties:
+                    tame:
+                      type: boolean
+                      const: true
+                    venomous:
+                      type: boolean
+                      const: false
+                    predator:
+                      type: 'null'
+                      const: null
+                    tagged:
+                      type: boolean
+                      enum: [true, false]
+                    status:
+                      type: ['string', 'null']
+                      enum: ['active', 'retired', null]
+                    aliases:
+                      type: array
+                      items:
+                        type: string
+                      default: []
+                    foods:
+                      type: array
+                      items:
+                        type: string
+                      default: ['fish', 'crab']
+                    dens:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          river:
+                            type: string
+                      default: [{ river: 'Thames' }]
+                    metadata:
+                      default: { chipped: true }
       responses:
         '200':
           description: animal response

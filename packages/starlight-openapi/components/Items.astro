@@ -1,5 +1,6 @@
 ---
 import { getBound, getType, type Items } from '../libs/items'
+import { formatParameterValue } from '../libs/parameter'
 import {
   getRecursiveSchemaObjectItems,
   getSchemaObjectItems,
@@ -49,7 +50,7 @@ const enumItems = items.enum ?? items.items?.enum
 </div>}
 <Tags
   tags={[
-    items.default !== undefined && `default: ${items.default === '' ? '""' : items.default}`,
+    items.default !== undefined && `default: ${formatParameterValue(items.default) || '""'}`,
     nullable && 'nullable',
     getBound(items, 'minimum'),
     getBound(items, 'maximum'),
@@ -63,8 +64,10 @@ const enumItems = items.enum ?? items.items?.enum
   ]}
 />
 
-{items.const !== undefined && <Tags label="Allowed value:" tags={[items.const]} />}
-{enumItems && <Tags label="Allowed values:" tags={enumItems} />}
+{items.const !== undefined && <Tags label="Allowed value:" tags={[formatParameterValue(items.const)]} />}
+{Array.isArray(enumItems) && (
+  <Tags label="Allowed values:" tags={enumItems.map((item) => formatParameterValue(item))} />
+)}
 {itemSchemaObject && isSchemaObjectObject(itemSchemaObject) && !recursiveItem && (
   <SchemaObject parents={nestedParents} nested schemaObject={itemSchemaObject} {headingLevel} {hideExample} {type} />
 )}

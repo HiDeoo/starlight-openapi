@@ -419,3 +419,40 @@ test('displays falsy schema values', async ({ docPage }) => {
   await expect(falsyValuesCase.getByText('>= 0 properties')).toBeVisible()
   await expect(falsyValuesCase.getByText('<= 0 properties')).toBeVisible()
 })
+
+test('displays boolean and null allowed values', async ({ docPage }) => {
+  await docPage.goto('/v3/animals/operations/addotter/')
+
+  const valueFormattingCase = docPage.getRequestBodyParameter('valueFormattingCase')
+  await valueFormattingCase.getByRole('group').first().click()
+
+  const allowedValuesByProperty = {
+    tame: 'Allowed value: true',
+    venomous: 'Allowed value: false',
+    predator: 'Allowed value: null',
+    tagged: 'Allowed values: true false',
+    status: 'Allowed values: active retired null',
+  }
+
+  for (const [name, allowedValues] of Object.entries(allowedValuesByProperty)) {
+    await expect(docPage.getProperty(valueFormattingCase, name).getByText(allowedValues)).toBeVisible()
+  }
+})
+
+test('displays array and object default values', async ({ docPage }) => {
+  await docPage.goto('/v3/animals/operations/addotter/')
+
+  const valueFormattingCase = docPage.getRequestBodyParameter('valueFormattingCase')
+  await valueFormattingCase.getByRole('group').first().click()
+
+  const defaultValueByProperty = {
+    aliases: 'default: []',
+    foods: 'default: ["fish","crab"]',
+    dens: 'default: [{"river":"Thames"}]',
+    metadata: 'default: {"chipped":true}',
+  }
+
+  for (const [name, defaultValue] of Object.entries(defaultValueByProperty)) {
+    await expect(docPage.getProperty(valueFormattingCase, name).locator('.sl-openapi-tag')).toHaveText([defaultValue])
+  }
+})
