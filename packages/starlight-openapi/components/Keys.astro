@@ -15,6 +15,12 @@
     }
   }
 
+  @container sl-openapi-key (max-width: 22rem) {
+    .sl-openapi-keys {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .sl-openapi-keys > :global(:not(.sl-openapi-key)) {
     grid-column: 1 / -1;
   }

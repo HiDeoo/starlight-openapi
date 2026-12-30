@@ -60,8 +60,15 @@ const { additional, deprecated, name, required } = Astro.props
   }
 
   .sl-openapi-key-description {
+    container: sl-openapi-key / inline-size;
     grid-column: 2;
     min-width: 0;
+  }
+
+  @container sl-openapi-key (max-width: 22rem) {
+    .sl-openapi-key-description {
+      grid-column: 1;
+    }
   }
 
   .sl-openapi-key-description :global(details:not(:first-child)) {

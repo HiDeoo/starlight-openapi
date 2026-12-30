@@ -9,6 +9,7 @@ import {
   type SchemaObject,
 } from '../../libs/schemaObject'
 import Examples from '../example/Examples.astro'
+import InlineExample from '../example/InlineExample.astro'
 import ExternalDocs from '../ExternalDocs.astro'
 import Items from '../Items.astro'
 import Md from '../Md.astro'
@@ -43,9 +44,9 @@ const notSchemaObject = isSchemaObject(schemaObject.not) ? schemaObject.not : un
 // When the request body, response, or parameter displays an example of the whole value, we only show nested scalar
 // examples next to their property and skip the root schema and nested object examples which would repeat large parts of
 // it.
-const showExample =
-  schemaObject.example !== undefined &&
-  (!hideExample || (parents.length > 0 && !isObjectOrArrayOfObjects(schemaObject.example)))
+const hasExample = schemaObject.example !== undefined
+const showInlineExample = hasExample && parents.length > 0 && !isObjectOrArrayOfObjects(schemaObject.example)
+const showExample = hasExample && !showInlineExample && !hideExample
 ---
 
 {schemaObject.title && <em>{schemaObject.title}</em>}
@@ -81,6 +82,7 @@ const showExample =
         {type}
       />
     )}
+    {showInlineExample && <InlineExample value={schemaObject.example} />}
     {showExample && <Examples example={schemaObject.example} examples={undefined} {headingLevel} {type} />}
   </>
 )}
