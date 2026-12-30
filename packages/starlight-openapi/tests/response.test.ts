@@ -71,7 +71,7 @@ test('displays nested property examples when a response example is displayed', a
   const response = docPage.getResponse('201')
 
   await expect(docPage.getVisibleExample(response)).toContainText('2531329f-fb09-4ef7-887e-84e648214436')
-  await expect(docPage.getProperty(response, 'subscriptionId').locator('.sl-openapi-example')).toContainText(
+  await expect(docPage.getProperty(response, 'subscriptionId').locator('.sl-openapi-inline-example')).toContainText(
     '2531329f-fb09-4ef7-887e-84e648214436',
   )
 })

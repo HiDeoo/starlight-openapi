@@ -101,11 +101,21 @@ test('displays authored x-www-form-urlencoded request body examples', async ({ d
 test('displays nested property examples when a request body example is displayed', async ({ docPage }) => {
   await docPage.goto('/v3/animals/operations/rabbits')
 
-  const colorsExample = docPage.getRequestBodyParameter('colors').locator('.sl-openapi-example')
+  const colorsExample = docPage.getRequestBodyParameter('colors').locator('.sl-openapi-inline-example')
 
   await expect(docPage.getVisibleExample(docPage.getRequestBody())).toBeVisible()
   await expect(colorsExample).toBeVisible()
-  await expect(colorsExample).toContainText('brown')
+  await expect(colorsExample).toContainText('["brown","white"]')
+})
+
+test('displays nested property examples inline without a request body example', async ({ docPage }) => {
+  await docPage.goto('/v3/animals/operations/turtles/post')
+
+  const gallery = docPage.getRequestBodyParameter('gallery')
+
+  await expect(docPage.getVisibleExample(docPage.getRequestBody())).toHaveCount(0)
+  await expect(gallery.locator('.sl-openapi-inline-example')).toContainText('["front.png","back.png"]')
+  await expect(gallery.locator('.sl-openapi-examples')).toHaveCount(0)
 })
 
 test('supports schema object for implicit objects', async ({ docPage }) => {
