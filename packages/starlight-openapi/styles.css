@@ -1,6 +1,8 @@
 @layer starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.utils;
 
 :root {
+  --sl-openapi-color-bg-inset: var(--sl-color-gray-5);
+
   --sl-openapi-method-hue-get: 204;
   --sl-openapi-method-hue-put: var(--sl-hue-orange);
   --sl-openapi-method-hue-post: var(--sl-hue-green);
@@ -30,6 +32,8 @@
 }
 
 :root[data-theme='light'] {
+  --sl-openapi-color-bg-inset: color-mix(in srgb, var(--sl-color-gray-5) 40%, var(--sl-color-gray-6));
+
   --sl-openapi-method-bg-get: hsl(var(--sl-openapi-method-hue-get), 90%, 40%);
   --sl-openapi-method-bg-put: hsl(var(--sl-openapi-method-hue-put), 90%, 32%);
   --sl-openapi-method-bg-post: hsl(var(--sl-openapi-method-hue-post), 90%, 21%);
